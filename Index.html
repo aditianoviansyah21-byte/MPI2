@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Bahasa Indonesia - Artikel Ilmiah Populer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Lexend untuk keterbacaan tinggi di IFP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .font-lexend {
+            font-family: 'Lexend', sans-serif;
+        }
+        /* Custom scrollbar untuk kenyamanan touch panel */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Efek Pulse & Animasi Tambahan */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating-avatar {
+            animation: float 4s ease-in-out infinite;
+        }
+        .active-tab {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        /* Disable touch callouts */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+<script>
+    // Audio Synth menggunakan Web Audio API untuk efek suara instan tanpa delay loading
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        } else if (type === 'correct') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.linearRampToValueAtTime(0.2, now + 0.25);
+            gain.gain.linearRampToValueAtTime(0, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'levelup') {
+            // Fanfare akor mayor ceria
+            osc.type = 'sine';
+            const freqs = [261.63, 329.63, 392.00, 523.25];
+            freqs.forEach((f, i) => {
+                const subOsc = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                subOsc.type = 'triangle';
+                subOsc.connect(subGain);
+                subGain.connect(audioCtx.destination);
+                
+                subOsc.frequency.setValueAtTime(f, now + (i * 0.08));
+                subGain.gain.setValueAtTime(0.12, now + (i * 0.08));
+                subGain.gain.linearRampToValueAtTime(0, now + (i * 0.08) + 0.4);
+                
+                subOsc.start(now + (i * 0.08));
+                subOsc.stop(now + (i * 0.08) + 0.45);
+            });
+        }
+    }
+
+    // Fitur Fullscreen terpadu untuk IFP/Digital Board
+    function toggleFullscreen() {
+        playSound('click');
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                showToast(`Gagal mengaktifkan Layar Penuh: ${err.message}`, 'error');
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    }
+</script>
+
+<div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `p-4 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm `;
+        
+        if (type === 'success') {
+            toast.className += 'bg-emerald-600 text-white border-l-4 border-emerald-300';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> <span>${message}</span>`;
+        } else if (type === 'error') {
+            toast.className += 'bg-rose-600 text-white border-l-4 border-rose-300';
+            toast.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-lg"></i> <span>${message}</span>`;
+        } else {
+            toast.className += 'bg-blue-600 text-white border-l-4 border-blue-300';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-lg"></i> <span>${message}</span>`;
+        }
+        
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.remove('translate-y-2', 'opacity-0');
+        }, 50);
+
+        setTimeout(() => {
+            toast.classList.add('translate-y-2', 'opacity-0');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 4000);
+    }
+</script>
+
+<script>
+    // State Aplikasi
+    const appState = {
+        student: {
+            nama: '',
+            sekolah: ''
+        },
+        currentScreen: 'welcome-screen', // welcome-screen, main-dashboard
+        activeTab: 'materi', // panduan, materi, game, sumatif
+        game: {
+            currentLevel: 1, // 1: Wawancara, 2: Kuesioner, 3: Membaca Tulisan
+            currentChallenge: 'mudah', // mudah, sedang, sulit
+            progress: {
+                // Menyimpan status penyelesaian tiap level & tantangan
+                '1-mudah': false, '1-sedang': false, '1-sulit': false,
+                '2-mudah': false, '2-sedang': false, '2-sulit': false,
+                '3-mudah': false, '3-sedang': false, '3-sulit': false
+            }
+        },
+        sumatif: {
+            topik: '',
+            metode: '',
+            alasan: '',
+            pertanyaan: ['', '', ''],
+            langkah: ['', '', ''],
+            submitted: false
+        }
+    };
+
+    // Data Bank Soal Petualangan (HOTS Berbasis Cerita)
+    const challengesData = {
+        1: {
+            name: "Misi Wawancara (Interview)",
+            mudah: {
+                story: "SMP Merdeka ingin mengkaji dampak konsumsi jajanan tinggi gula di kantin sekolah. Sebagai tim peneliti cilik, kamu ditugaskan mengumpulkan data primer menggunakan metode wawancara langsung.",
+                question: "Dari pilihan narasumber di bawah ini, siapakah narasumber yang paling logis, relevan, dan memiliki kredibilitas terbaik untuk diwawancarai terkait topik tersebut?",
+                options: [
+                    { id: 'A', text: "Penjual mainan di depan gerbang sekolah yang tidak tahu resep jajanan kantin.", isCorrect: false, feedback: "Kurang relevan karena mereka tidak terlibat dalam penyediaan makanan di kantin sekolah." },
+                    { id: 'B', text: "Kepala Dinas Pendidikan Kota yang jarang mengunjungi sekolah.", isCorrect: false, feedback: "Meskipun memiliki jabatan, beliau tidak mengetahui aktivitas harian kantin sekolah secara langsung." },
+                    { id: 'C', text: "Pengelola Kantin Sekolah dan Ahli Gizi Puskesmas terdekat.", isCorrect: true, feedback: "Sangat tepat! Pengelola kantin tahu bahan jajanan yang dijual, dan ahli gizi paham dampak klinisnya bagi siswa." }
+                ]
+            },
+            sedang: {
+                story: "Sebelum bertemu narasumber (Pengelola Kantin), kamu harus menyusun tahapan wawancara secara logis agar proses pencarian data berjalan profesional dan data yang dihasilkan akurat.",
+                question: "Urutkanlah langkah-langkah wawancara di bawah ini ke dalam urutan logis yang paling tepat (dari langkah awal hingga akhir)!",
+                steps: [
+                    { id: 'step-3', text: "Menentukan tujuan wawancara, topik utama, serta narasumber yang kredibel." },
+                    { id: 'step-1', text: "Membuat janji temu dan meminta kesediaan narasumber dengan sopan." },
+                    { id: 'step-5', text: "Menyusun daftar pertanyaan terarah sesuai instrumen penelitian." },
+                    { id: 'step-2', text: "Melaksanakan wawancara secara interaktif, sopan, serta mencatat/merekam respons." },
+                    { id: 'step-4', text: "Merangkum hasil wawancara, berterima kasih, dan mengirimkan draf apresiasi." }
+                ],
+                correctOrder: ['step-3', 'step-1', 'step-5', 'step-2', 'step-4']
+            },
+            sulit: {
+                story: "Sekarang kamu berada di depan Ibu Ratih, salah satu penjual makanan manis di kantin. Kamu ingin menggali data tentang 'alasan utama' kenapa beliau masih menjual jajanan tinggi gula meskipun ada imbauan pembatasan.",
+                question: "Susunlah 3 daftar pertanyaan wawancara sederhana yang bersifat terbuka, sopan, dan langsung menarget sasaran tanpa menyinggung perasaan narasumber!",
+                guide: "Pertanyaan terbuka biasanya diawali kata tanya 'Bagaimana', 'Mengapa', atau 'Bagaimana pendapat Ibu mengenai...'.",
+                validationKeywords: ['bagaimana', 'mengapa', 'apa', 'kenapa', 'pendapat', 'solusi']
+            }
+        },
+        2: {
+            name: "Ekspedisi Kuesioner (Angket)",
+            mudah: {
+                story: "Kamu ingin mengetahui kebiasaan membaca (literasi) dari seluruh siswa kelas 8 di sekolahmu yang berjumlah total 180 orang dalam waktu pengumpulan data yang hanya 3 hari.",
+                question: "Berdasarkan kondisi di atas, analisis logika pemilihannya: metode apa yang paling tepat dan efisien digunakan beserta alasan logisnya?",
+                options: [
+                    { id: 'A', text: "Wawancara satu per satu ke-180 siswa karena hasilnya pasti lebih mendalam.", isCorrect: false, feedback: "Wawancara 180 siswa dalam 3 hari secara fisik hampir mustahil dilakukan oleh satu/dua peneliti cilik." },
+                    { id: 'B', text: "Membaca tulisan orang lain di internet tentang literasi nasional.", isCorrect: false, feedback: "Data ini tidak akan menggambarkan kondisi nyata literasi spesifik di sekolahmu saat ini." },
+                    { id: 'C', text: "Menyebarkan kuesioner digital (Google Form/Kertas) terstruktur karena bisa menjangkau banyak responden sekaligus dengan cepat.", isCorrect: true, feedback: "Luar biasa! Kuesioner sangat efisien untuk mengumpulkan data kuantitatif dari populasi besar dalam waktu singkat." }
+                ]
+            },
+            sedang: {
+                story: "Kamu sedang mendesain kuesioner untuk meneliti 'Durasi penggunaan media sosial harian pada siswa kelas 8'. Pertanyaan harus disusun dengan pilihan jawaban yang logis, tidak tumpang tindih, dan mencakup semua kemungkinan.",
+                question: "Manakah pilihan opsi jawaban (skala durasi) di bawah ini yang paling logis dan tidak membingungkan responden?",
+                options: [
+                    { id: 'A', text: "Opsi: [Kurang dari 1 jam] - [1-2 jam] - [2-3 jam] - [Lebih dari 3 jam]", isCorrect: true, feedback: "Sangat baik! Rentang waktu tersusun berurutan, logis, tidak tumpang tindih (tidak overlap), memudahkan responden memilih." },
+                    { id: 'B', text: "Opsi: [Kadang-kadang] - [Biasa saja] - [Sangat sering] (Tanpa batasan jam)", isCorrect: false, feedback: "Pilihan ini terlalu subjektif. Arti 'sering' bagi tiap anak bisa berbeda secara signifikan." },
+                    { id: 'C', text: "Opsi: [0-2 jam] - [2-4 jam] - [3-5 jam] - [Lebih dari 5 jam]", isCorrect: false, feedback: "Terdapat tumpang tindih angka (misal angka 2 dan 3 muncul di dua pilihan sekaligus), membuat bingung anak yang menggunakan persis 2 jam." }
+                ]
+            },
+            sulit: {
+                story: "Buatlah rancangan draf kuesioner singkat berisi 2 pertanyaan tertutup (pilihan ganda terstruktur) dan 1 pertanyaan terbuka mengenai topik 'Kecanduan game online saat jam istirahat sekolah'.",
+                question: "Tuliskan draf kuesioner tersebut secara lengkap dengan opsi jawabannya secara jelas!",
+                guide: "Contoh pertanyaan tertutup memiliki pilihan Ya/Tidak atau opsi berganda. Pertanyaan terbuka membiarkan siswa menuliskan alasan bebas mereka.",
+                validationKeywords: ['pilihan', 'opsi', 'a.', 'b.', 'ya', 'tidak', 'jelaskan', 'mengapa']
+            }
+        },
+        3: {
+            name: "Penjelajahan Pustaka (Membaca)",
+            mudah: {
+                story: "Kamu ditugaskan menulis artikel ilmiah populer tentang 'Manfaat lidah buaya untuk meredakan luka bakar ringan'. Kamu memutuskan mengumpulkan data sekunder dari internet.",
+                question: "Dari 3 sumber tulisan di bawah ini, manakah sumber yang paling kredibel, objektif, dan dapat dipertanggungjawabkan dalam penulisan karya ilmiah populer?",
+                options: [
+                    { id: 'A', text: "Artikel dari situs resmi Kementerian Kesehatan (Kemenkes) atau jurnal penelitian botani terindeks.", isCorrect: true, feedback: "Sempurna! Institusi resmi pemerintah dan jurnal ilmiah menjamin validitas data medis berbasis riset." },
+                    { id: 'B', text: "Status curhat seseorang di media sosial TikTok atau Facebook yang membagikan tips tanpa uji klinis.", isCorrect: false, feedback: "Sangat berisiko karena informasi media sosial pribadi sering kali bersifat mitos, anekdot, atau belum teruji kebenarannya." },
+                    { id: 'C', text: "Blog pribadi gratisan (blogspot/wordpress) yang penuh dengan iklan banner obat herbal komersial.", isCorrect: false, feedback: "Situs komersial non-resmi cenderung bias demi kepentingan penjualan produk dan kurang objektif ilmiah." }
+                ]
+            },
+            sedang: {
+                story: "Bacalah kutipan teks data ilmiah berikut:\n'Berdasarkan riset WHO tahun 2024, sekitar 65% remaja perkotaan mengalami gangguan kecemasan akibat paparan layar gawai di malam hari selama lebih dari 4 jam. Riset ini menganjurkan pembatasan gawai minimal 1 jam sebelum tidur.'",
+                question: "Berdasarkan kutipan di atas, fakta kunci apa saja yang wajib kamu catat dan kutip untuk dijadikan data pendukung artikel ilmiah populermu?",
+                options: [
+                    { id: 'A', text: "Saran bahwa gawai sebaiknya ditaruh di bawah bantal agar aman.", isCorrect: false, feedback: "Informasi tersebut tidak ada dalam kutipan teks di atas dan berbahaya secara medis." },
+                    { id: 'B', text: "Fakta bahwa remaja suka begadang bermain gawai bersama teman-temannya.", isCorrect: false, feedback: "Pernyataan ini terlalu umum dan tidak merujuk pada data spesifik di kutipan teks." },
+                    { id: 'C', text: "Angka 65% remaja perkotaan mengalami gangguan kecemasan akibat gawai >4 jam malam hari, berdasarkan riset WHO 2024.", isCorrect: true, feedback: "Tepat sekali! Mengutip persentase, parameter durasi gawai, serta lembaga kredibel (WHO 2024) adalah cara mencatat data sekunder yang baik." }
+                ]
+            },
+            sulit: {
+                story: "Ketika kita membaca tulisan orang lain untuk dikutip, kita wajib menghindari plagiarisme dengan menyusun kembali langkah pencatatan data dan menuliskan ulang informasi tersebut menggunakan bahasa sendiri (parafraksa).",
+                question: "Tuliskan 3 langkah runtut bagaimana kamu membaca, menyortir informasi penting, serta mencantumkan sumber asli agar terhindar dari plagiarisme saat menyusun artikel ilmiah populer!",
+                guide: "Gunakan kata-kata seperti: membaca intensif, mencatat kata kunci, mengubah struktur kalimat (parafraksa), dan menuliskan nama penulis serta tahun terbit sumber.",
+                validationKeywords: ['baca', 'catat', 'parafraksa', 'sumber', 'plagiarisme', 'referensi', 'kutipan']
+            }
+        }
+    };
+</script>
+
+<main class="flex-grow flex items-center justify-center p-4">
+    <!-- SCREEN 1: Welcome & Login Screen -->
+    <div id="welcome-screen" class="w-full max-w-4xl bg-slate-900 border-2 border-slate-700 shadow-2xl rounded-3xl p-6 md:p-10 flex flex-col md:flex-row items-center gap-8 transition-all duration-500">
+        
+        <!-- Kolom Karakter Pak Aditia -->
+        <div class="w-full md:w-2/5 flex flex-col items-center text-center">
+            <div class="floating-avatar w-48 h-48 md:w-64 md:h-64 mb-4 bg-slate-800 rounded-full border-4 border-blue-500 flex items-center justify-center shadow-lg shadow-blue-500/20 overflow-hidden">
+                <!-- SVG Avatar Pak Aditia -->
+                <svg viewBox="0 0 100 100" class="w-44 h-44 md:w-56 md:h-56">
+                    <!-- Background -->
+                    <circle cx="50" cy="50" r="45" fill="#1e293b"/>
+                    <!-- Rambut Belakang -->
+                    <path d="M 25 55 C 20 40, 20 20, 50 20 C 80 20, 80 40, 75 55 Z" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+                    <!-- Wajah -->
+                    <ellipse cx="50" cy="48" rx="20" ry="24" fill="#ffdbac"/>
+                    <!-- Rambut Depan / Poni -->
+                    <path d="M 30 35 C 40 25, 60 25, 70 35 C 65 30, 35 30, 30 35" fill="#334155" />
+                    <!-- Kacamata Pak Guru -->
+                    <rect x="36" y="42" width="10" height="8" rx="2" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                    <rect x="54" y="42" width="10" height="8" rx="2" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                    <line x1="46" y1="46" x2="54" y2="46" stroke="#3b82f6" stroke-width="2"/>
+                    <!-- Mata di dalam kacamata -->
+                    <circle cx="41" cy="46" r="2" fill="#0f172a"/>
+                    <circle cx="59" cy="46" r="2" fill="#0f172a"/>
+                    <!-- Alis -->
+                    <path d="M 35 38 Q 41 35 45 39" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                    <path d="M 65 38 Q 59 35 55 39" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Hidung -->
+                    <path d="M 50 47 L 50 51 Q 50 53 52 53" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Senyum Hangat -->
+                    <path d="M 43 58 Q 50 64 57 58" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Leher & Kemeja -->
+                    <path d="M 44 70 L 56 70 L 60 85 L 40 85 Z" fill="#3b82f6"/>
+                    <!-- Kerah Baju -->
+                    <path d="M 44 70 L 50 78 L 40 76 Z" fill="#ffffff"/>
+                    <path d="M 56 70 L 50 78 L 60 76 Z" fill="#ffffff"/>
+                    <!-- Dasi Merah -->
+                    <path d="M 48 78 L 52 78 L 53 88 L 50 92 L 47 88 Z" fill="#ef4444"/>
+                </svg>
+            </div>
+            <div class="bg-blue-600/20 border border-blue-500 text-blue-200 px-4 py-2 rounded-2xl text-xs font-semibold tracking-wider uppercase">
+                Guru Pendamping Belajar
+            </div>
+            <h3 class="text-xl font-bold font-lexend text-blue-400 mt-2">Pak Aditia, M.Pd.</h3>
+        </div>
+
+        <!-- Kolom Form & Motivasi -->
+        <div class="w-full md:w-3/5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-widest bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">Bahasa Indonesia Kelas VIII</span>
+                    <button onclick="toggleFullscreen()" class="text-slate-400 hover:text-white transition p-2 bg-slate-800 rounded-lg" title="Layar Penuh">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-extrabold font-lexend text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 leading-tight mb-2">
+                    Metode Pengumpulan Data Artikel Ilmiah Populer
+                </h1>
+                
+                <!-- Balon Kata Pak Aditia -->
+                <div class="relative bg-slate-800 border border-slate-700 text-slate-200 p-4 rounded-2xl mb-6 text-sm leading-relaxed shadow-inner">
+                    <div class="absolute -left-3 top-8 w-0 h-0 border-t-8 border-t-transparent border-r-12 border-r-slate-800 border-b-8 border-b-transparent hidden md:block"></div>
+                    "Halo calon peneliti hebat kelas 8! Mari kita selami bagaimana cara para ilmuwan mengumpulkan data yang valid. Lewat petualangan interaktif ini, kamu akan menguasai teknik <strong>Wawancara</strong>, menyebar <strong>Kuesioner</strong>, dan cerdas <strong>Membaca Tulisan Orang Lain</strong>. Siapkan dirimu dan mulailah petualangan belajarmu sekarang!"
+                </div>
+            </div>
+
+            <!-- Form Pengguna -->
+            <div class="space-y-4 bg-slate-950/50 p-5 rounded-2xl border border-slate-800">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">Nama Lengkap Murid</label>
+                        <input id="input-nama" type="text" placeholder="Ketik nama lengkapmu..." class="w-full bg-slate-850 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 text-white placeholder-slate-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">Asal Sekolah</label>
+                        <input id="input-sekolah" type="text" placeholder="Ketik nama sekolahmu..." class="w-full bg-slate-850 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 text-white placeholder-slate-500 transition-colors">
+                    </div>
+                </div>
+                
+                <button onclick="startApp()" class="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold font-lexend py-4 rounded-xl shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-1 active:translate-y-0 text-center flex items-center justify-center space-x-2 text-base">
+                    <span>Mulai Petualangan Belajar</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: Dashboard Utama (Akan disembunyikan secara default) -->
+    <div id="main-dashboard" class="w-full max-w-7xl bg-slate-900 border border-slate-700 shadow-2xl rounded-3xl overflow-hidden flex flex-col min-h-[80vh] transition-all duration-500 hidden">
+        
+        <!-- Header Dashboard -->
+        <header class="bg-slate-950 border-b border-slate-800 p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-full bg-blue-600/20 border border-blue-500 flex items-center justify-center text-blue-400 text-xl font-bold font-lexend shadow">
+                    ID
+                </div>
+                <div>
+                    <h2 class="font-bold text-white font-lexend text-md md:text-lg">MPI Bahasa Indonesia VIII</h2>
+                    <p class="text-xs text-slate-400">Siswa: <span id="student-info-name" class="text-blue-400 font-medium">Siswa</span> | <span id="student-info-school" class="text-slate-300">Sekolah</span></p>
+                </div>
+            </div>
+
+            <!-- Progress Global Dashboard -->
+            <div class="flex items-center space-x-4 w-full md:w-auto">
+                <div class="flex-grow md:w-48 bg-slate-800 h-3.5 rounded-full overflow-hidden border border-slate-700 relative" title="Progres Petualangan Global">
+                    <div id="global-progress-bar" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 h-full w-0 transition-all duration-500"></div>
+                </div>
+                <span id="global-progress-text" class="text-xs font-bold text-slate-300 font-lexend min-w-[50px] text-right">0% Selesai</span>
+                
+                <!-- Fullscreen & Exit -->
+                <button onclick="toggleFullscreen()" class="text-slate-400 hover:text-white transition p-2 bg-slate-800 hover:bg-slate-700 rounded-lg" title="Layar Penuh">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+                <button onclick="logoutApp()" class="text-rose-400 hover:text-rose-300 transition p-2 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg" title="Keluar">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Menu Tabs Navigasi Kiri / Atas (Untuk IFP, diletakkan horizontal atas yang lebar agar mudah dijangkau anak-anak) -->
+        <nav class="bg-slate-950/50 border-b border-slate-800 p-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-center font-lexend font-medium text-sm">
+            <button id="tab-panduan" onclick="switchTab('panduan')" class="py-3 px-4 rounded-xl text-slate-300 hover:bg-slate-800 transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-book-bookmark text-amber-500"></i>
+                <span>Panduan & Tujuan</span>
+            </button>
+            <button id="tab-materi" onclick="switchTab('materi')" class="py-3 px-4 rounded-xl text-slate-300 hover:bg-slate-800 transition flex items-center justify-center space-x-2 active-tab">
+                <i class="fa-solid fa-graduation-cap text-blue-500"></i>
+                <span>Rangkuman Materi</span>
+            </button>
+            <button id="tab-game" onclick="switchTab('game')" class="py-3 px-4 rounded-xl text-slate-300 hover:bg-slate-800 transition flex items-center justify-center space-x-2 relative">
+                <i class="fa-solid fa-compass text-emerald-500"></i>
+                <span>Ayo Berpetualang!</span>
+                <span id="game-badge" class="absolute -top-1 -right-1 bg-amber-500 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-slate-900">Misi</span>
+            </button>
+            <button id="tab-sumatif" onclick="switchTab('sumatif')" class="py-3 px-4 rounded-xl text-slate-300 hover:bg-slate-800 transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-file-invoice text-purple-500"></i>
+                <span>Asesmen Sumatif</span>
+            </button>
+        </nav>
+
+        <!-- Konten Panel Dinamis (Sesuai Navigasi yang Dipilih) -->
+        <div class="flex-grow p-4 md:p-6 overflow-y-auto max-h-[60vh] md:max-h-[65vh]">
+            
+            <!-- Sub-Screen: Panduan & Tujuan -->
+            <div id="content-panduan" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-850 p-6 rounded-2xl border border-slate-700 space-y-4">
+                        <div class="flex items-center space-x-3 border-b border-slate-700 pb-3">
+                            <i class="fa-solid fa-bullseye text-amber-400 text-2xl"></i>
+                            <h3 class="text-xl font-bold font-lexend text-white">Tujuan Pembelajaran</h3>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">Setelah menyelesaikan seluruh modul interaktif dan petualangan di MPI ini, murid kelas 8 SMP diharapkan mampu:</p>
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-blue-600/30 text-blue-300 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                                <span><strong>Mengidentifikasi</strong> cara-cara mengumpulkan data dalam artikel ilmiah populer (Metode Wawancara, Kuesioner/Angket, dan Membaca Tulisan Orang Lain).</span>
+                            </li>
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-blue-600/30 text-blue-300 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                                <span><strong>Menganalisis logika dasar</strong> pemilihan metode pengumpulan data yang paling sesuai dengan topik bahasan secara objektif dan sistematis.</span>
+                            </li>
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-blue-600/30 text-blue-300 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                                <span><strong>Menyusun daftar pertanyaan sederhana</strong> untuk pengumpulan data nyata serta merumuskan ulang langkah pengumpulan datanya.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-850 p-6 rounded-2xl border border-slate-700 space-y-4">
+                        <div class="flex items-center space-x-3 border-b border-slate-700 pb-3">
+                            <i class="fa-solid fa-circle-info text-blue-400 text-2xl"></i>
+                            <h3 class="text-xl font-bold font-lexend text-white">Panduan Penggunaan IFP</h3>
+                        </div>
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-center space-x-3">
+                                <i class="fa-solid fa-hand-pointer text-blue-400 text-md shrink-0"></i>
+                                <span><strong>Ketuk Layar:</strong> Semua tombol didesain besar agar nyaman diketuk langsung di layar sentuh papan digital.</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fa-solid fa-map text-emerald-400 text-md shrink-0"></i>
+                                <span><strong>Peta Petualangan:</strong> Kamu harus menyelesaikan petualangan dari Level 1 (Tantangan Mudah, Sedang, Sulit) untuk membuka level berikutnya.</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fa-solid fa-volume-high text-amber-400 text-md shrink-0"></i>
+                                <span><strong>Suara Interaktif:</strong> Aktifkan speaker papan interaktif untuk mendengarkan umpan balik suara setiap jawabanmu.</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fa-solid fa-print text-purple-400 text-md shrink-0"></i>
+                                <span><strong>Asesmen Sumatif:</strong> Kerjakan proyek mandiri di akhir sesi untuk mencetak "Kartu Rencana Penelitian" milikmu sendiri.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-Screen: Rangkuman Materi -->
+            <div id="content-materi" class="space-y-6">
+                <div class="text-center max-w-2xl mx-auto space-y-2">
+                    <h3 class="text-2xl font-bold font-lexend text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Cara Mengumpulkan Data Artikel Ilmiah Populer</h3>
+                    <p class="text-xs text-slate-400">Ketuk salah satu metode di bawah ini untuk mempelajari teknik pengumpulan datanya secara interaktif!</p>
+                </div>
+
+                <!-- Navigasi Internal Materi Tab -->
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="switchMateriTab('materi-wawancara')" id="btn-materi-wawancara" class="materi-tab-btn py-4 rounded-2xl border-2 border-blue-500/30 bg-blue-500/10 text-blue-300 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-blue-500/20 transition">
+                        <i class="fa-solid fa-comments text-2xl"></i>
+                        <span class="text-sm">1. Wawancara</span>
+                    </button>
+                    <button onclick="switchMateriTab('materi-kuesioner')" id="btn-materi-kuesioner" class="materi-tab-btn py-4 rounded-2xl border-2 border-slate-700 bg-slate-800 text-slate-400 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-list-check text-2xl"></i>
+                        <span class="text-sm">2. Kuesioner</span>
+                    </button>
+                    <button onclick="switchMateriTab('materi-bacaan')" id="btn-materi-bacaan" class="materi-tab-btn py-4 rounded-2xl border-2 border-slate-700 bg-slate-800 text-slate-400 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-book-open-reader text-2xl"></i>
+                        <span class="text-sm">3. Studi Pustaka</span>
+                    </button>
+                </div>
+
+                <!-- Kotak Detail Materi Dinamis -->
+                <div id="materi-body-container" class="bg-slate-850 p-6 rounded-3xl border border-slate-700 transition-all duration-300">
+                    <!-- Default: Wawancara (Akan diganti dinamis lewat JS) -->
+                    <div id="materi-wawancara" class="materi-content-item space-y-4">
+                        <div class="flex items-center space-x-3 text-blue-400">
+                            <i class="fa-solid fa-comments text-3xl"></i>
+                            <h4 class="text-xl font-bold font-lexend">Metode Wawancara (Data Primer)</h4>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            <strong>Wawancara</strong> adalah tanya jawab secara langsung dengan narasumber (ahli atau pelaku peristiwa) untuk mendapatkan data primer yang akurat dan mendalam.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-slate-900/60 p-4 rounded-xl border border-blue-500/20">
+                                <h5 class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-thumbs-up mr-1"></i> Logika Penggunaan</h5>
+                                <p class="text-xs text-slate-300 leading-relaxed">Gunakan metode ini jika jumlah narasumber sedikit, butuh penjelasan yang mendalam dan emosional, serta topik penelitian membutuhkan keahlian khusus.</p>
+                            </div>
+                            <div class="bg-slate-900/60 p-4 rounded-xl border border-amber-500/20">
+                                <h5 class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Tips Menyusun Pertanyaan</h5>
+                                <p class="text-xs text-slate-300 leading-relaxed">Gunakan pertanyaan terbuka (tidak bisa dijawab ya/tidak saja) agar narasumber menjelaskan secara luas dan berbobot ilmiah.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-Screen: Ayo Berpetualang (Peta Tingkat Level) -->
+            <div id="content-game" class="hidden space-y-6">
+                <!-- Status Peta Petualangan -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold font-lexend text-white flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-emerald-500"></i>
+                            Peta Ekspedisi Ilmuwan Cilik
+                        </h3>
+                        <p class="text-xs text-slate-400">Selesaikan semua tantangan (Mudah, Sedang, Sulit) secara berurutan untuk menamatkan permainan!</p>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-slate-900 px-4 py-2 rounded-xl border border-slate-700">
+                        <span class="text-xs text-slate-400">Total Bintang:</span>
+                        <div class="flex text-amber-400 space-x-1" id="star-count-container">
+                            <!-- Bintang Diisi Dinamis -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peta Jalur Ekspedisi Gawai Sentuh -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- LEVEL 1 CARD -->
+                    <div id="level-card-1" class="bg-slate-850 p-5 rounded-3xl border border-slate-700 space-y-4 flex flex-col justify-between relative overflow-hidden transition-all">
+                        <div class="absolute -right-6 -top-6 text-blue-500/10 text-9xl font-bold font-lexend pointer-events-none">1</div>
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="bg-blue-500/20 text-blue-300 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">Level 1</span>
+                                <span id="level-status-badge-1" class="text-[10px] bg-slate-800 text-slate-400 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-clock mr-1"></i>Belum</span>
+                            </div>
+                            <h4 class="text-lg font-bold font-lexend text-white mt-2">Misi Wawancara</h4>
+                            <p class="text-xs text-slate-400 mt-1">Menguasai pencarian data langsung dari narasumber kunci sekolah.</p>
+                        </div>
+                        
+                        <!-- Tantangan di Level 1 -->
+                        <div class="space-y-2 pt-3">
+                            <button id="btn-chal-1-mudah" onclick="launchChallenge(1, 'mudah')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500/50 hover:bg-slate-800 transition text-left text-xs font-semibold">
+                                <span><i class="fa-solid fa-star text-amber-400 mr-2" id="star-icon-1-mudah"></i>1. Mudah (Logika Pilihan)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-500" id="arrow-1-mudah"></i>
+                            </button>
+                            <button id="btn-chal-1-sedang" onclick="launchChallenge(1, 'sedang')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-1-sedang"></i>2. Sedang (Urutan Logis)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                            <button id="btn-chal-1-sulit" onclick="launchChallenge(1, 'sulit')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-1-sulit"></i>3. Sulit (Menyusun HOTS)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LEVEL 2 CARD -->
+                    <div id="level-card-2" class="opacity-50 bg-slate-850 p-5 rounded-3xl border border-slate-800 space-y-4 flex flex-col justify-between relative overflow-hidden transition-all">
+                        <div class="absolute -right-6 -top-6 text-emerald-500/10 text-9xl font-bold font-lexend pointer-events-none">2</div>
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">Level 2</span>
+                                <span id="level-status-badge-2" class="text-[10px] bg-slate-800 text-slate-400 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                            </div>
+                            <h4 class="text-lg font-bold font-lexend text-white mt-2">Ekspedisi Kuesioner</h4>
+                            <p class="text-xs text-slate-400 mt-1">Mempelajari angket, durasi waktu, efisiensi, dan logika data massal.</p>
+                        </div>
+                        
+                        <!-- Tantangan di Level 2 -->
+                        <div class="space-y-2 pt-3">
+                            <button id="btn-chal-2-mudah" onclick="launchChallenge(2, 'mudah')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-2-mudah"></i>1. Mudah (Logika Metode)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                            <button id="btn-chal-2-sedang" onclick="launchChallenge(2, 'sedang')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-2-sedang"></i>2. Sedang (Skala Pilihan)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                            <button id="btn-chal-2-sulit" onclick="launchChallenge(2, 'sulit')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-2-sulit"></i>3. Sulit (Menyusun HOTS)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LEVEL 3 CARD -->
+                    <div id="level-card-3" class="opacity-50 bg-slate-850 p-5 rounded-3xl border border-slate-800 space-y-4 flex flex-col justify-between relative overflow-hidden transition-all">
+                        <div class="absolute -right-6 -top-6 text-purple-500/10 text-9xl font-bold font-lexend pointer-events-none">3</div>
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="bg-purple-500/20 text-purple-300 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">Level 3</span>
+                                <span id="level-status-badge-3" class="text-[10px] bg-slate-800 text-slate-400 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                            </div>
+                            <h4 class="text-lg font-bold font-lexend text-white mt-2">Penjelajahan Pustaka</h4>
+                            <p class="text-xs text-slate-400 mt-1">Mengutip kredibel, membaca teliti, dan menghindari plagiarisme.</p>
+                        </div>
+                        
+                        <!-- Tantangan di Level 3 -->
+                        <div class="space-y-2 pt-3">
+                            <button id="btn-chal-3-mudah" onclick="launchChallenge(3, 'mudah')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-3-mudah"></i>1. Mudah (Kredibilitas)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                            <button id="btn-chal-3-sedang" onclick="launchChallenge(3, 'sedang')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-3-sedang"></i>2. Sedang (Ekstraksi Fakta)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                            <button id="btn-chal-3-sulit" onclick="launchChallenge(3, 'sulit')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500 transition text-left text-xs font-semibold cursor-not-allowed" disabled>
+                                <span><i class="fa-solid fa-lock mr-2" id="star-icon-3-sulit"></i>3. Sulit (Sintesis Bebas)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-700"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Sub-Screen: Play Arena Game Challenge (Dinonaktifkan Default) -->
+            <div id="game-arena-container" class="hidden bg-slate-850 p-6 rounded-3xl border-2 border-slate-700 space-y-6">
+                <!-- Header Arena -->
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <button onclick="backToMap()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <span id="arena-level-badge" class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">LEVEL X - TANTANGAN X</span>
+                            <h3 id="arena-level-title" class="text-xl font-bold font-lexend text-white mt-1">Nama Misi</h3>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold">Karakter Pendamping</span>
+                        <span class="text-xs text-amber-400 font-bold"><i class="fa-solid fa-graduation-cap"></i> Pak Aditia</span>
+                    </div>
+                </div>
+
+                <!-- Bagian Cerita Petualangan -->
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3 relative">
+                    <div class="absolute right-4 top-4 text-slate-800 text-4xl"><i class="fa-solid fa-quote-right"></i></div>
+                    <h5 class="text-xs font-bold text-amber-500 uppercase tracking-widest flex items-center gap-1">
+                        <i class="fa-solid fa-scroll"></i> Skenario Cerita Masalah (HOTS)
+                    </h5>
+                    <p id="arena-story-text" class="text-sm text-slate-200 leading-relaxed font-serif italic">Isi Cerita...</p>
+                </div>
+
+                <!-- Bagian Pertanyaan & Instruksi -->
+                <div class="space-y-4">
+                    <div class="bg-slate-900 p-4 rounded-xl border-l-4 border-blue-500">
+                        <h4 id="arena-question-text" class="text-md font-bold font-lexend text-slate-100 leading-snug">Pertanyaan...?</h4>
+                    </div>
+
+                    <!-- AREA INPUT PILIHAN GANDA (Dinamis disisipkan di JS) -->
+                    <div id="arena-mc-options" class="grid grid-cols-1 gap-3 hidden">
+                        <!-- Opsi akan dibuat dinamis -->
+                    </div>
+
+                    <!-- AREA INPUT DRAG & DROP / SORTING LANGKAH (Dinamis disisipkan di JS) -->
+                    <div id="arena-sorting-area" class="space-y-3 hidden">
+                        <p class="text-xs text-slate-400"><i class="fa-solid fa-circle-info mr-1"></i>Ketuk/klik nomor langkah secara berurutan untuk memindahkan langkah ke barisan tujuan di bawah!</p>
+                        
+                        <!-- Pilihan Langkah yang belum dipilih -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-[10px] font-bold text-slate-400 block">LANGKAH YANG TERSEDIA:</span>
+                            <div id="sorting-source-pool" class="grid grid-cols-1 gap-2">
+                                <!-- Opsi acak -->
+                            </div>
+                        </div>
+
+                        <!-- Barisan Langkah Hasil Pilihan Siswa -->
+                        <div class="bg-slate-900 p-4 rounded-xl border-2 border-dashed border-indigo-500/30 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-bold text-indigo-400 block">URUTAN PILIHANMU:</span>
+                                <button onclick="resetSorting()" class="text-[10px] text-rose-400 hover:text-rose-300 transition font-bold"><i class="fa-solid fa-rotate"></i> Reset Susunan</button>
+                            </div>
+                            <div id="sorting-target-pool" class="space-y-2 min-h-[100px] flex flex-col justify-center">
+                                <span id="sorting-placeholder-text" class="text-xs text-slate-500 text-center block">Ketuk langkah di atas untuk memindahkan ke sini secara urut...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AREA INPUT URAIAN SULIT (DRAFTING) (Dinamis disisipkan di JS) -->
+                    <div id="arena-essay-area" class="space-y-3 hidden">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider block mb-1">Panduan Pengisian:</span>
+                            <p id="arena-essay-guide" class="text-xs text-slate-400 leading-relaxed">Panduan...</p>
+                        </div>
+                        <textarea id="arena-essay-input" rows="5" placeholder="Ketik draf pertanyaan atau langkah pengumpulan datamu di sini secara detail..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-sm focus:outline-none focus:border-blue-500 text-slate-100 placeholder-slate-600 font-mono"></textarea>
+                    </div>
+                </div>
+
+                <!-- Bagian Kotak Feedback/Umpan Balik -->
+                <div id="arena-feedback-box" class="hidden p-4 rounded-2xl border flex items-start space-x-3 transition-all duration-300">
+                    <span id="arena-feedback-icon" class="text-2xl mt-0.5"></span>
+                    <div>
+                        <h4 id="arena-feedback-title" class="font-bold text-sm">Feedback</h4>
+                        <p id="arena-feedback-text" class="text-xs text-slate-300 leading-relaxed mt-1">Isi detail feedback...</p>
+                    </div>
+                </div>
+
+                <!-- Footer Navigasi Submit Arena -->
+                <div class="flex justify-between items-center pt-3 border-t border-slate-700">
+                    <button onclick="backToMap()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold transition">
+                        <i class="fa-solid fa-map mr-1"></i> Kembali ke Peta
+                    </button>
+                    
+                    <button id="arena-submit-btn" onclick="submitChallengeAnswer()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold font-lexend shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 text-sm">
+                        Kirim Jawaban <i class="fa-solid fa-paper-plane ml-1"></i>
+                    </button>
+                    
+                    <button id="arena-next-btn" onclick="goToNextChallenge()" class="hidden px-8 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold font-lexend shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 text-sm">
+                        Tantangan Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-Screen: Asesmen Sumatif -->
+            <div id="content-sumatif" class="hidden space-y-6">
+                <div class="bg-slate-850 p-6 rounded-3xl border border-slate-700 space-y-4">
+                    <div class="flex items-center space-x-3 border-b border-slate-700 pb-3">
+                        <i class="fa-solid fa-file-invoice text-purple-400 text-3xl"></i>
+                        <div>
+                            <h3 class="text-xl font-bold font-lexend text-white">Proyek Sumatif Mandiri: Rencana Penelitian Artikel Populer</h3>
+                            <p class="text-xs text-slate-400">Terapkan semua pengetahuan metodologimu untuk merancang rencana pengumpulan data nyata di lingkungan sekolah.</p>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Singkat Proyek -->
+                    <div class="bg-slate-900 p-4 rounded-xl text-xs text-slate-300 leading-relaxed border-l-4 border-purple-500">
+                        <strong>Tugas Murid:</strong> Pilih salah satu topik isu sekolah yang kami sediakan di bawah, lalu buatlah rencana pengumpulan datanya secara terstruktur. Setelah terisi lengkap, kamu bisa menyalin draf atau mencetaknya untuk diserahkan kepada **Pak Aditia** sebagai bukti asesmen sumatif!
+                    </div>
+
+                    <!-- Form Pengisian Proyek Mandiri -->
+                    <div class="space-y-4">
+                        <!-- Langkah 1: Memilih Isu/Topik -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2 tracking-wide">Langkah 1: Pilih Isu/Topik Penelitian Ilmiah Populer</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <button onclick="selectSumatifTopic('Penggunaan Bahasa Gaul & Kualitas Komunikasi Remaja')" id="btn-sumatif-topic-1" class="sumatif-topic-btn p-4 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-semibold text-left transition hover:border-purple-500/50">
+                                    <i class="fa-solid fa-language text-purple-400 text-lg block mb-1"></i>
+                                    Bahasa Gaul & Komunikasi Siswa
+                                </button>
+                                <button onclick="selectSumatifTopic('Analisis Minat Baca Buku Cetak vs Gawai pada Kelas 8')" id="btn-sumatif-topic-2" class="sumatif-topic-btn p-4 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-semibold text-left transition hover:border-purple-500/50">
+                                    <i class="fa-solid fa-book text-emerald-400 text-lg block mb-1"></i>
+                                    Minat Baca Buku vs Gawai
+                                </button>
+                                <button onclick="selectSumatifTopic('Dampak Pola Sarapan Pagi Terhadap Konsentrasi Belajar')" id="btn-sumatif-topic-3" class="sumatif-topic-btn p-4 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-semibold text-left transition hover:border-purple-500/50">
+                                    <i class="fa-solid fa-apple-whole text-rose-400 text-lg block mb-1"></i>
+                                    Pola Sarapan & Konsentrasi Belajar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Langkah 2: Memilih Metode & Logika -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1 tracking-wide">Langkah 2: Pilih Metode Utama Pengumpulan Data</label>
+                                <select id="sumatif-select-metode" onchange="updateSumatifState()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-purple-500 text-slate-100">
+                                    <option value="">-- Pilih Metode --</option>
+                                    <option value="Wawancara">Wawancara Terstruktur (Tanya Jawab Mendalam)</option>
+                                    <option value="Kuesioner/Angket">Kuesioner/Angket Terbuka-Tertutup (Siswa Banyak)</option>
+                                    <option value="Studi Pustaka">Studi Pustaka (Membaca Jurnal & Data Kementerian)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1 tracking-wide">Analisis Logika: Mengapa Memilih Metode Tersebut?</label>
+                                <input id="sumatif-input-alasan" type="text" oninput="updateSumatifState()" placeholder="Contoh: Karena topik ini butuh suara langsung ahli medis agar valid..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                            </div>
+                        </div>
+
+                        <!-- Langkah 3: Menyusun Pertanyaan Sederhana -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide">Langkah 3: Susun 3 Pertanyaan Pengumpulan Data Utama</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">PERTANYAAN 1:</span>
+                                    <input id="sumatif-q-1" type="text" oninput="updateSumatifState()" placeholder="Ketik pertanyaan pertama..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">PERTANYAAN 2:</span>
+                                    <input id="sumatif-q-2" type="text" oninput="updateSumatifState()" placeholder="Ketik pertanyaan kedua..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">PERTANYAAN 3:</span>
+                                    <input id="sumatif-q-3" type="text" oninput="updateSumatifState()" placeholder="Ketik pertanyaan ketiga..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Langkah 4: Tulis Langkah-Langkah Pengumpulan Data -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide">Langkah 4: Tulis Rencana Prosedur/Langkah Kerjamu</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">LANGKAH AWAL (PERSIAPAN):</span>
+                                    <input id="sumatif-step-1" type="text" oninput="updateSumatifState()" placeholder="Contoh: Menyiapkan alat rekam dan instrumen..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">LANGKAH INTI (PELAKSANAAN):</span>
+                                    <input id="sumatif-step-2" type="text" oninput="updateSumatifState()" placeholder="Contoh: Menemui narasumber dan mulai merekam..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block mb-1">LANGKAH AKHIR (PENGOLAHAN):</span>
+                                    <input id="sumatif-step-3" type="text" oninput="updateSumatifState()" placeholder="Contoh: Merapikan data hasil ke dalam draf tabel..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-purple-500 text-slate-100 placeholder-slate-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Cetak / Simpan Proyek -->
+                        <div class="pt-4 flex justify-end space-x-3">
+                            <button onclick="resetSumatifForm()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Kosongkan Form
+                            </button>
+                            <button onclick="generateSumatifCard()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold font-lexend text-xs shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0">
+                                <i class="fa-solid fa-print mr-1"></i> Terbitkan Kartu Rencana Proyek
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tampilan Output Kartu Proyek Sumatif -->
+                <div id="sumatif-card-display" class="hidden bg-slate-950 p-6 rounded-3xl border-2 border-dashed border-purple-500 space-y-4">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-3 gap-3">
+                        <div>
+                            <span class="bg-purple-600/20 text-purple-300 text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">KARTU RENCANA PENELITIAN RESMI</span>
+                            <h4 class="text-lg font-bold font-lexend text-white">Rencana Pengumpulan Data Ilmiah Populer</h4>
+                        </div>
+                        <div class="text-right text-xs text-slate-400">
+                            ID Siswa: <span id="card-student-id" class="text-purple-400 font-mono">001</span>
+                        </div>
+                    </div>
+
+                    <!-- Detail Data Kartu -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-2">
+                            <p class="text-slate-400"><strong>Peneliti Cilik:</strong> <span id="card-student-name" class="text-white font-semibold">Nama</span></p>
+                            <p class="text-slate-400"><strong>Asal Sekolah:</strong> <span id="card-student-school" class="text-white font-semibold">Sekolah</span></p>
+                            <p class="text-slate-400"><strong>Topik Penelitian:</strong> <span id="card-topic" class="text-amber-400 font-semibold">Topik</span></p>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-slate-400"><strong>Metode Utama:</strong> <span id="card-metode" class="text-emerald-400 font-semibold">Metode</span></p>
+                            <p class="text-slate-400"><strong>Logika Pemilihan:</strong> <span id="card-alasan" class="text-slate-200 italic">"Alasan..."</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Detail Pertanyaan & Langkah -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-800 text-xs">
+                        <div class="space-y-2">
+                            <span class="font-bold text-purple-400 block"><i class="fa-solid fa-list-ol"></i> Daftar Pertanyaan Penelitian:</span>
+                            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                                <li><span id="card-q-1">Pertanyaan 1</span></li>
+                                <li><span id="card-q-2">Pertanyaan 2</span></li>
+                                <li><span id="card-q-3">Pertanyaan 3</span></li>
+                            </ol>
+                        </div>
+                        <div class="space-y-2">
+                            <span class="font-bold text-emerald-400 block"><i class="fa-solid fa-route"></i> Alur Langkah Pelaksanaan:</span>
+                            <ul class="space-y-1 text-slate-300">
+                                <li><i class="fa-solid fa-chevron-right text-emerald-500 mr-1 text-[10px]"></i><strong>Awal:</strong> <span id="card-step-1">Langkah 1</span></li>
+                                <li><i class="fa-solid fa-chevron-right text-emerald-500 mr-1 text-[10px]"></i><strong>Inti:</strong> <span id="card-step-2">Langkah 2</span></li>
+                                <li><i class="fa-solid fa-chevron-right text-emerald-500 mr-1 text-[10px]"></i><strong>Akhir:</strong> <span id="card-step-3">Langkah 3</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Tindakan Salin -->
+                    <div class="pt-3 flex justify-end space-x-2">
+                        <button onclick="copyCardContent()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold font-lexend px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-copy"></i> Salin Rencana ke Clipboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer class="bg-slate-950 border-t border-slate-800 py-3 text-center text-[10px] text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2">
+        <p>&copy; 2026 MPI Bahasa Indonesia - Sekolah Menengah Pertama Kelas 8. Dikembangkan oleh Pak Aditia, M.Pd.</p>
+        <p class="flex items-center gap-2">
+            <span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold"><i class="fa-solid fa-display"></i> Dioptimalkan untuk IFP</span>
+            <span class="bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">V 1.2</span>
+        </p>
+    </div>
+</footer>
+
+<script>
+    // Memulai aplikasi setelah murid memasukkan identitas
+    function startApp() {
+        const nama = document.getElementById('input-nama').value.trim();
+        const sekolah = document.getElementById('input-sekolah').value.trim();
+
+        if (!nama || !sekolah) {
+            playSound('wrong');
+            showToast("Harap masukkan nama lengkap dan asal sekolahmu terlebih dahulu!", "error");
+            return;
+        }
+
+        // Simpan ke State
+        appState.student.nama = nama;
+        appState.student.sekolah = sekolah;
+
+        // Tampilkan info siswa di header
+        document.getElementById('student-info-name').innerText = nama;
+        document.getElementById('student-info-school').innerText = sekolah;
+
+        // Transisi Screen
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('main-dashboard').classList.remove('hidden');
+
+        playSound('levelup');
+        showToast(`Selamat datang, ${nama}! Mari raih poin penuh!`, "success");
+
+        // Set default view ke panduan
+        switchTab('panduan');
+        updateGlobalProgress();
+        drawStarsOnMap();
+    }
+
+    // Keluar aplikasi
+    function logoutApp() {
+        playSound('click');
+        // Reset state parsial
+        appState.student.nama = '';
+        appState.student.sekolah = '';
+        document.getElementById('input-nama').value = '';
+        document.getElementById('input-sekolah').value = '';
+
+        document.getElementById('main-dashboard').classList.add('hidden');
+        document.getElementById('welcome-screen').classList.remove('hidden');
+        showToast("Sampai jumpa kembali di petualangan berikutnya!", "info");
+    }
+
+    // Switch Tab Navigasi Dashboard Utama
+    function switchTab(tabId) {
+        playSound('click');
+        appState.activeTab = tabId;
+
+        // Array semua tab content
+        const screens = ['panduan', 'materi', 'game', 'sumatif'];
+        screens.forEach(s => {
+            const el = document.getElementById(`content-${s}`);
+            if (el) el.classList.add('hidden');
+            
+            const tabBtn = document.getElementById(`tab-${s}`);
+            if (tabBtn) tabBtn.className = "py-3 px-4 rounded-xl text-slate-300 hover:bg-slate-800 transition flex items-center justify-center space-x-2";
+        });
+
+        // Tampilkan screen terpilih
+        const activeEl = document.getElementById(`content-${tabId}`);
+        if (activeEl) activeEl.classList.remove('hidden');
+
+        // Berikan styling active-tab pada button tab
+        const activeBtn = document.getElementById(`tab-${tabId}`);
+        if (activeBtn) {
+            activeBtn.className = "py-3 px-4 rounded-xl text-white transition flex items-center justify-center space-x-2 active-tab";
+        }
+
+        // Khusus tab game, pastikan arena ditutup dulu dan peta yang terlihat
+        if (tabId === 'game') {
+            backToMap();
+        }
+    }
+</script>
+
+<script>
+    const materiData = {
+        'materi-wawancara': {
+            title: "Metode Wawancara (Data Primer)",
+            icon: "fa-solid fa-comments text-3xl text-blue-400",
+            body: `
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    <strong>Wawancara</strong> adalah proses tanya jawab langsung (tatap muka atau panggilan jarak jauh) dengan narasumber terpilih guna memperoleh data primer yang valid dan mendalam.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-blue-500/20">
+                        <h5 class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-thumbs-up mr-1"></i> Logika Penggunaan</h5>
+                        <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+                            <li>Narasumber terbatas (misal: hanya Kepala Sekolah & Ahli Gizi).</li>
+                            <li>Membutuhkan data kualitatif terperinci, opini mendalam, dan emosi narasumber.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-amber-500/20">
+                        <h5 class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Rumus Pertanyaan Sopan</h5>
+                        <p class="text-xs text-slate-300 leading-relaxed">Hindari pertanyaan tertutup "ya/tidak". Gunakan rumus kata tanya terbuka: <em>Bagaimana pendapat Bapak mengenai...</em> atau <em>Mengapa hal ini bisa terjadi?</em></p>
+                    </div>
+                </div>
+            `
+        },
+        'materi-kuesioner': {
+            title: "Metode Kuesioner / Angket (Data Primer)",
+            icon: "fa-solid fa-list-check text-3xl text-emerald-400",
+            body: `
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    <strong>Kuesioner (Angket)</strong> adalah daftar pertanyaan tertulis yang dibagikan kepada responden (siswa, masyarakat, atau konsumen) untuk mengumpulkan data kuantitatif secara cepat dan efisien.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-emerald-500/20">
+                        <h5 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-thumbs-up mr-1"></i> Logika Penggunaan</h5>
+                        <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+                            <li>Responden berjumlah banyak (misal: 100 orang di sekolah).</li>
+                            <li>Waktu penelitian terbatas dan biaya operasional harus efisien.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-indigo-500/20">
+                        <h5 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-gears mr-1"></i> Desain Pertanyaan</h5>
+                        <p class="text-xs text-slate-300 leading-relaxed">Gunakan kombinasi pertanyaan tertutup (pilihan ganda) agar mudah dihitung presentasenya, dan pertanyaan terbuka pendek untuk alasan responden.</p>
+                    </div>
+                </div>
+            `
+        },
+        'materi-bacaan': {
+            title: "Metode Studi Pustaka (Data Sekunder)",
+            icon: "fa-solid fa-book-open-reader text-3xl text-purple-400",
+            body: `
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    <strong>Studi Pustaka</strong> adalah pengumpulan data yang dilakukan dengan cara membaca, mencatat, dan menelaah tulisan, riset terdahulu, artikel ilmiah, atau buku yang ditulis oleh orang lain.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-purple-500/20">
+                        <h5 class="text-xs font-bold text-purple-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-thumbs-up mr-1"></i> Logika Penggunaan</h5>
+                        <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+                            <li>Topik membutuhkan teori landasan dasar dan data pembanding historis.</li>
+                            <li>Ingin membuktikan kebenaran hipotesis secara teoretis ilmiah.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-rose-500/20">
+                        <h5 class="text-xs font-bold text-rose-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-shield-halved mr-1"></i> Hindari Plagiarisme</h5>
+                        <p class="text-xs text-slate-300 leading-relaxed">Selalu tuliskan sumber kutipan dengan jujur (Nama Penulis, Tahun Terbit, dan Judul Artikel). Gunakan teknik parafrasa agar tidak menjiplak mentah-mentah.</p>
+                    </div>
+                </div>
+            `
+        }
+    };
+
+    function switchMateriTab(tabId) {
+        playSound('click');
+        
+        // Atur styling tombol materi aktif
+        document.querySelectorAll('.materi-tab-btn').forEach(btn => {
+            btn.className = "py-4 rounded-2xl border-2 border-slate-700 bg-slate-800 text-slate-400 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-slate-700 transition";
+        });
+
+        const activeBtn = document.getElementById(`btn-${tabId}`);
+        if (tabId === 'materi-wawancara') {
+            activeBtn.className = "py-4 rounded-2xl border-2 border-blue-500/30 bg-blue-500/10 text-blue-300 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-blue-500/20 transition";
+        } else if (tabId === 'materi-kuesioner') {
+            activeBtn.className = "py-4 rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-emerald-500/20 transition";
+        } else {
+            activeBtn.className = "py-4 rounded-2xl border-2 border-purple-500/30 bg-purple-500/10 text-purple-300 font-bold font-lexend flex flex-col items-center justify-center space-y-2 hover:bg-purple-500/20 transition";
+        }
+
+        // Tampilkan konten materi sesuai tabId
+        const container = document.getElementById('materi-body-container');
+        const data = materiData[tabId];
+
+        container.innerHTML = `
+            <div class="materi-content-item space-y-4 animate-fade-in">
+                <div class="flex items-center space-x-3">
+                    <i class="${data.icon}"></i>
+                    <h4 class="text-xl font-bold font-lexend text-white">${data.title}</h4>
+                </div>
+                ${data.body}
+            </div>
+        `;
+    }
+</script>
+
+<script>
+    // Membuka petualangan tertentu
+    let selectedLvl = 1;
+    let selectedChal = 'mudah';
+    let sortingResult = []; // Menyimpan sementara hasil sorting
+
+    function launchChallenge(level, challenge) {
+        playSound('click');
+        selectedLvl = level;
+        selectedChal = challenge;
+
+        // Tampilkan halaman game arena dan sembunyikan peta
+        document.getElementById('content-game').classList.add('hidden');
+        document.getElementById('game-arena-container').classList.remove('hidden');
+
+        // Ganti Header Arena
+        document.getElementById('arena-level-badge').innerText = `LEVEL ${level} - TANTANGAN ${challenge.toUpperCase()}`;
+        document.getElementById('arena-level-title').innerText = challengesData[level].name;
+
+        // Isi Skenario Cerita & Pertanyaan
+        document.getElementById('arena-story-text').innerText = challengesData[level][challenge].story;
+        document.getElementById('arena-question-text').innerText = challengesData[level][challenge].question;
+
+        // Reset arena UI
+        document.getElementById('arena-mc-options').classList.add('hidden');
+        document.getElementById('arena-sorting-area').classList.add('hidden');
+        document.getElementById('arena-essay-area').classList.add('hidden');
+        document.getElementById('arena-feedback-box').classList.add('hidden');
+        
+        document.getElementById('arena-submit-btn').classList.remove('hidden');
+        document.getElementById('arena-next-btn').classList.add('hidden');
+
+        // Tampilkan Tipe Input Sesuai Tingkat Tantangan
+        if (challenge === 'mudah') {
+            setupMultipleChoice(level, challenge);
+        } else if (challenge === 'sedang') {
+            setupSorting(level, challenge);
+        } else if (challenge === 'sulit') {
+            setupEssay(level, challenge);
+        }
+    }
+
+    function backToMap() {
+        if (appState.activeTab === 'game') {
+            document.getElementById('game-arena-container').classList.add('hidden');
+            document.getElementById('content-game').classList.remove('hidden');
+            updateGlobalProgress();
+            drawStarsOnMap();
+        }
+    }
+
+    // MULTIPLE CHOICE SETUP (Untuk Tingkat MUDAH & SEDANG Level 2)
+    function setupMultipleChoice(level, challenge) {
+        const mcArea = document.getElementById('arena-mc-options');
+        mcArea.classList.remove('hidden');
+        mcArea.innerHTML = ''; // Kosongkan lama
+
+        const options = challengesData[level][challenge].options;
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "w-full text-left p-4 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 hover:bg-slate-800/80 transition flex items-start space-x-3 text-sm";
+            btn.innerHTML = `
+                <span class="bg-slate-800 text-slate-300 w-6 h-6 rounded-lg flex items-center justify-center font-bold border border-slate-700 text-xs shrink-0 mt-0.5">${opt.id}</span>
+                <span class="text-slate-200">${opt.text}</span>
+            `;
+            btn.onclick = () => selectMCOption(btn, opt);
+            mcArea.appendChild(btn);
+        });
+    }
+
+    let currentSelectedMCOption = null;
+    function selectMCOption(buttonElement, optionData) {
+        playSound('click');
+        // Bersihkan border lama
+        document.querySelectorAll('#arena-mc-options button').forEach(b => {
+            b.classList.remove('border-blue-500', 'bg-blue-500/10');
+            b.classList.add('border-slate-700', 'bg-slate-900');
+        });
+
+        // Tandai yang baru dipilih
+        buttonElement.classList.remove('border-slate-700', 'bg-slate-900');
+        buttonElement.classList.add('border-blue-500', 'bg-blue-500/10');
+        currentSelectedMCOption = optionData;
+    }
+
+    // SORTING SETUP (Untuk Tantangan SEDANG Level 1)
+    function setupSorting(level, challenge) {
+        const sortingArea = document.getElementById('arena-sorting-area');
+        
+        // Jika level 2 sedang, kuesioner sedang menggunakan pilihan ganda, bukan sorting
+        if (level === 2 && challenge === 'sedang') {
+            setupMultipleChoice(level, challenge);
+            return;
+        }
+        // Jika level 3 sedang menggunakan pilihan ganda, bukan sorting
+        if (level === 3 && challenge === 'sedang') {
+            setupMultipleChoice(level, challenge);
+            return;
+        }
+
+        sortingArea.classList.remove('hidden');
+        sortingResult = []; // Reset pilihan penataan langkah
+        renderSortingPools(level, challenge);
+    }
+
+    function renderSortingPools(level, challenge) {
+        const sourcePool = document.getElementById('sorting-source-pool');
+        const targetPool = document.getElementById('sorting-target-pool');
+        const placeholder = document.getElementById('sorting-placeholder-text');
+
+        sourcePool.innerHTML = '';
+        targetPool.innerHTML = '';
+        placeholder.classList.remove('hidden');
+
+        // Ambil data langkah
+        const steps = challengesData[level][challenge].steps;
+
+        // Acak tampilan langkah awal jika baru dibuka
+        steps.forEach(st => {
+            // Sembunyikan langkah yang sudah dipilih oleh siswa
+            if (sortingResult.includes(st.id)) return;
+
+            const stepBtn = document.createElement('button');
+            stepBtn.className = "w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-indigo-500/50 hover:bg-slate-850 text-xs text-slate-300 transition flex items-center space-x-2";
+            stepBtn.innerHTML = `
+                <i class="fa-solid fa-hand-pointer text-[10px] text-slate-500"></i>
+                <span>${st.text}</span>
+            `;
+            stepBtn.onclick = () => {
+                playSound('click');
+                sortingResult.push(st.id);
+                renderSortingPools(level, challenge);
+            };
+            sourcePool.appendChild(stepBtn);
+        });
+
+        // Tampilkan hasil pilihan di target pool
+        if (sortingResult.length > 0) {
+            placeholder.classList.add('hidden');
+            sortingResult.forEach((resId, index) => {
+                const matchedStep = steps.find(s => s.id === resId);
+                const block = document.createElement('div');
+                block.className = "w-full p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/40 text-xs text-indigo-200 flex items-center justify-between";
+                block.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-indigo-600 text-white w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">${index + 1}</span>
+                        <span>${matchedStep.text}</span>
+                    </div>
+                    <button onclick="removeStepFromSorting('${resId}')" class="text-rose-400 hover:text-rose-300 text-xs px-2"><i class="fa-solid fa-xmark"></i></button>
+                `;
+                targetPool.appendChild(block);
+            });
+        }
+    }
+
+    function removeStepFromSorting(id) {
+        playSound('click');
+        sortingResult = sortingResult.filter(rId => rId !== id);
+        renderSortingPools(selectedLvl, selectedChal);
+    }
+
+    function resetSorting() {
+        playSound('click');
+        sortingResult = [];
+        renderSortingPools(selectedLvl, selectedChal);
+    }
+
+    // ESSAY SETUP (Untuk Tingkat SULIT)
+    function setupEssay(level, challenge) {
+        const essayArea = document.getElementById('arena-essay-area');
+        essayArea.classList.remove('hidden');
+        document.getElementById('arena-essay-input').value = '';
+        document.getElementById('arena-essay-guide').innerText = challengesData[level][challenge].guide;
+    }
+</script>
+
+<script>
+    function submitChallengeAnswer() {
+        const feedbackBox = document.getElementById('arena-feedback-box');
+        const feedbackIcon = document.getElementById('arena-feedback-icon');
+        const feedbackTitle = document.getElementById('arena-feedback-title');
+        const feedbackText = document.getElementById('arena-feedback-text');
+
+        feedbackBox.classList.remove('hidden');
+
+        // 1. Validasi untuk MUDAH (atau level 2,3 SEDANG yang berbasis PG)
+        if (selectedChal === 'mudah' || (selectedChal === 'sedang' && selectedLvl !== 1)) {
+            if (!currentSelectedMCOption) {
+                playSound('wrong');
+                showToast("Pilihlah salah satu jawaban sebelum menekan kirim!", "error");
+                feedbackBox.classList.add('hidden');
+                return;
+            }
+
+            const isCorrect = currentSelectedMCOption.isCorrect;
+            if (isCorrect) {
+                playSound('correct');
+                feedbackBox.className = "p-4 rounded-2xl border bg-emerald-600/15 border-emerald-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "🎉";
+                feedbackTitle.innerText = "Jawaban Tepat Sekali!";
+                feedbackTitle.className = "font-bold text-sm text-emerald-400";
+                feedbackText.innerHTML = currentSelectedMCOption.feedback;
+                
+                // Kunci progres level aktif selesai
+                appState.game.progress[`${selectedLvl}-${selectedChal}`] = true;
+                unlockNextNode();
+            } else {
+                playSound('wrong');
+                feedbackBox.className = "p-4 rounded-2xl border bg-rose-600/15 border-rose-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "❌";
+                feedbackTitle.innerText = "Jawaban Kurang Tepat";
+                feedbackTitle.className = "font-bold text-sm text-rose-400";
+                feedbackText.innerHTML = currentSelectedMCOption.feedback + " Coba ketuk pilihan opsi terbaik yang lain!";
+            }
+        }
+        
+        // 2. Validasi untuk SEDANG Level 1 (Sorting Langkah)
+        else if (selectedChal === 'sedang' && selectedLvl === 1) {
+            const correctOrder = challengesData[1].sedang.correctOrder;
+            if (sortingResult.length < correctOrder.length) {
+                playSound('wrong');
+                showToast("Susunlah seluruh tahapan langkah terlebih dahulu!", "error");
+                feedbackBox.classList.add('hidden');
+                return;
+            }
+
+            // Bandingkan urutan array siswa dengan kunci jawaban
+            let isCorrect = true;
+            for (let i = 0; i < correctOrder.length; i++) {
+                if (sortingResult[i] !== correctOrder[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                playSound('correct');
+                feedbackBox.className = "p-4 rounded-2xl border bg-emerald-600/15 border-emerald-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "🎉";
+                feedbackTitle.innerText = "Selamat, Urutanmu Sempurna!";
+                feedbackTitle.className = "font-bold text-sm text-emerald-400";
+                feedbackText.innerText = "Langkah wawancara yang terurut rapi membantumu terlihat profesional di mata narasumber, menghindarkan kebingungan, dan mempercepat analisis tulisan.";
+                
+                appState.game.progress[`${selectedLvl}-${selectedChal}`] = true;
+                unlockNextNode();
+            } else {
+                playSound('wrong');
+                feedbackBox.className = "p-4 rounded-2xl border bg-rose-600/15 border-rose-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "❌";
+                feedbackTitle.innerText = "Urutan Kurang Tepat";
+                feedbackTitle.className = "font-bold text-sm text-rose-400";
+                feedbackText.innerText = "Beberapa langkah masih terbalik. Ingat logika ini: rancang tujuannya dulu, buatlah janji, susun pertanyaan detailnya, lakukan aksi wawancara, kemudian pamit berterima kasih. Ketuk reset dan coba urutkan lagi!";
+            }
+        }
+
+        // 3. Validasi untuk SULIT (Analisis Teks / Menulis HOTS)
+        else if (selectedChal === 'sulit') {
+            const essayInput = document.getElementById('arena-essay-input').value.trim();
+            if (essayInput.length < 15) {
+                playSound('wrong');
+                showToast("Silakan tulis jawaban uraianmu secara memadai (minimal 15 karakter)!", "error");
+                feedbackBox.classList.add('hidden');
+                return;
+            }
+
+            // Sistem Evaluasi Kata Kunci Dinamis (Menguji Kualitas Keilmuan Jawaban)
+            const keywords = challengesData[selectedLvl][selectedChal].validationKeywords;
+            let foundKeywords = [];
+            keywords.forEach(kw => {
+                if (essayInput.toLowerCase().includes(kw)) {
+                    foundKeywords.push(kw);
+                }
+            });
+
+            // Beri nilai kelolosan minimal jika mengandung kata kunci relevan
+            const isQualified = foundKeywords.length >= 2 || essayInput.length > 50;
+
+            if (isQualified) {
+                playSound('correct');
+                feedbackBox.className = "p-4 rounded-2xl border bg-emerald-600/15 border-emerald-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "🏆";
+                feedbackTitle.innerText = "Karya Penelitian Cilik Disetujui!";
+                feedbackTitle.className = "font-bold text-sm text-emerald-400";
+                feedbackText.innerHTML = `Jawabanmu kaya akan analisis dan sesuai panduan. Kamu berhasil menyertakan struktur penulisan yang relevan dengan topik ini. Kerja luar biasa!<br><span class="text-[10px] text-emerald-400">Kata kunci metodologi terdeteksi: [${foundKeywords.join(', ')}]</span>`;
+
+                appState.game.progress[`${selectedLvl}-${selectedChal}`] = true;
+                unlockNextNode();
+            } else {
+                playSound('wrong');
+                feedbackBox.className = "p-4 rounded-2xl border bg-rose-600/15 border-rose-500 flex items-start space-x-3 transition-all";
+                feedbackIcon.innerHTML = "💡";
+                feedbackTitle.innerText = "Perlu Sedikit Perbaikan Metodologi";
+                feedbackTitle.className = "font-bold text-sm text-amber-400";
+                feedbackText.innerHTML = `Analisis tulisanmu terlalu singkat atau belum menyertakan instruksi kunci (seperti kata tanya '${keywords.slice(0,3).join(', ')}'). Cobalah lengkapi kalimatmu kembali dengan gaya bahasa ilmiah populer yang santun!`;
+            }
+        }
+    }
+
+    // Unlocks next challenges based on lock rules
+    function unlockNextNode() {
+        // Tampilkan tombol next, sembunyikan submit
+        document.getElementById('arena-submit-btn').classList.add('hidden');
+        document.getElementById('arena-next-btn').classList.remove('hidden');
+
+        // Buka Kunci Tahap Berikutnya di State
+        if (selectedLvl === 1) {
+            if (selectedChal === 'mudah') appState.game.progress['1-sedang-unlocked'] = true;
+            else if (selectedChal === 'sedang') appState.game.progress['1-sulit-unlocked'] = true;
+            else if (selectedChal === 'sulit') appState.game.progress['2-mudah-unlocked'] = true;
+        } else if (selectedLvl === 2) {
+            if (selectedChal === 'mudah') appState.game.progress['2-sedang-unlocked'] = true;
+            else if (selectedChal === 'sedang') appState.game.progress['2-sulit-unlocked'] = true;
+            else if (selectedChal === 'sulit') appState.game.progress['3-mudah-unlocked'] = true;
+        } else if (selectedLvl === 3) {
+            if (selectedChal === 'mudah') appState.game.progress['3-sedang-unlocked'] = true;
+            else if (selectedChal === 'sedang') appState.game.progress['3-sulit-unlocked'] = true;
+        }
+    }
+
+    function goToNextChallenge() {
+        playSound('click');
+        // Kembali ke peta terlebih dahulu agar peta di-refresh otomatis
+        backToMap();
+    }
+</script>
+
+<script>
+    // Menggambar ulang bintang dan membuka tombol tantangan di peta
+    function drawStarsOnMap() {
+        let totalStars = 0;
+        
+        // Cek Level 1
+        const finished1Mudah = appState.game.progress['1-mudah'];
+        const finished1Sedang = appState.game.progress['1-sedang'];
+        const finished1Sulit = appState.game.progress['1-sulit'];
+
+        if (finished1Mudah) totalStars++;
+        if (finished1Sedang) totalStars++;
+        if (finished1Sulit) totalStars++;
+
+        // Render visual level 1
+        toggleChallengeButton('btn-chal-1-sedang', appState.game.progress['1-sedang-unlocked'], 'star-icon-1-sedang', finished1Sedang);
+        toggleChallengeButton('btn-chal-1-sulit', appState.game.progress['1-sulit-unlocked'], 'star-icon-1-sulit', finished1Sulit);
+        
+        // Status Badge Level 1
+        const badge1 = document.getElementById('level-status-badge-1');
+        if (finished1Sulit) {
+            badge1.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Selesai`;
+            badge1.className = "text-[10px] bg-emerald-500/10 text-emerald-400 font-bold px-2.5 py-1 rounded-full";
+        } else {
+            badge1.innerHTML = `<i class="fa-solid fa-play text-blue-400 mr-1"></i>Aktif`;
+            badge1.className = "text-[10px] bg-blue-500/10 text-blue-400 font-bold px-2.5 py-1 rounded-full animate-pulse";
+        }
+
+        // Cek Level 2
+        const lvl2Card = document.getElementById('level-card-2');
+        const level2Unlocked = appState.game.progress['2-mudah-unlocked'];
+        const finished2Mudah = appState.game.progress['2-mudah'];
+        const finished2Sedang = appState.game.progress['2-sedang'];
+        const finished2Sulit = appState.game.progress['2-sulit'];
+
+        if (finished2Mudah) totalStars++;
+        if (finished2Sedang) totalStars++;
+        if (finished2Sulit) totalStars++;
+
+        if (level2Unlocked) {
+            lvl2Card.classList.remove('opacity-50');
+            toggleChallengeButton('btn-chal-2-mudah', true, 'star-icon-2-mudah', finished2Mudah);
+            toggleChallengeButton('btn-chal-2-sedang', appState.game.progress['2-sedang-unlocked'], 'star-icon-2-sedang', finished2Sedang);
+            toggleChallengeButton('btn-chal-2-sulit', appState.game.progress['2-sulit-unlocked'], 'star-icon-2-sulit', finished2Sulit);
+            
+            const badge2 = document.getElementById('level-status-badge-2');
+            if (finished2Sulit) {
+                badge2.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Selesai`;
+                badge2.className = "text-[10px] bg-emerald-500/10 text-emerald-400 font-bold px-2.5 py-1 rounded-full";
+            } else {
+                badge2.innerHTML = `<i class="fa-solid fa-play text-emerald-400 mr-1"></i>Aktif`;
+                badge2.className = "text-[10px] bg-emerald-500/10 text-emerald-400 font-bold px-2.5 py-1 rounded-full animate-pulse";
+            }
+        }
+
+        // Cek Level 3
+        const lvl3Card = document.getElementById('level-card-3');
+        const level3Unlocked = appState.game.progress['3-mudah-unlocked'];
+        const finished3Mudah = appState.game.progress['3-mudah'];
+        const finished3Sedang = appState.game.progress['3-sedang'];
+        const finished3Sulit = appState.game.progress['3-sulit'];
+
+        if (finished3Mudah) totalStars++;
+        if (finished3Sedang) totalStars++;
+        if (finished3Sulit) totalStars++;
+
+        if (level3Unlocked) {
+            lvl3Card.classList.remove('opacity-50');
+            toggleChallengeButton('btn-chal-3-mudah', true, 'star-icon-3-mudah', finished3Mudah);
+            toggleChallengeButton('btn-chal-3-sedang', appState.game.progress['3-sedang-unlocked'], 'star-icon-3-sedang', finished3Sedang);
+            toggleChallengeButton('btn-chal-3-sulit', appState.game.progress['3-sulit-unlocked'], 'star-icon-3-sulit', finished3Sulit);
+            
+            const badge3 = document.getElementById('level-status-badge-3');
+            if (finished3Sulit) {
+                badge3.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Selesai`;
+                badge3.className = "text-[10px] bg-emerald-500/10 text-emerald-400 font-bold px-2.5 py-1 rounded-full";
+            } else {
+                badge3.innerHTML = `<i class="fa-solid fa-play text-purple-400 mr-1"></i>Aktif`;
+                badge3.className = "text-[10px] bg-purple-500/10 text-purple-400 font-bold px-2.5 py-1 rounded-full animate-pulse";
+            }
+        }
+
+        // Tampilkan ikon bintang di pojok kanan atas peta
+        const starContainer = document.getElementById('star-count-container');
+        starContainer.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+            const star = document.createElement('i');
+            if (i < totalStars) {
+                star.className = "fa-solid fa-star text-sm text-amber-400 animate-bounce";
+            } else {
+                star.className = "fa-regular fa-star text-sm text-slate-600";
+            }
+            starContainer.appendChild(star);
+        }
+    }
+
+    // Fungsi Pembantu Toggle Status Tombol Tantangan
+    function toggleChallengeButton(buttonId, isUnlocked, starIconId, isFinished) {
+        const btn = document.getElementById(buttonId);
+        const icon = document.getElementById(starIconId);
+        
+        if (isUnlocked) {
+            btn.removeAttribute('disabled');
+            btn.className = "w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 hover:bg-slate-800 transition text-left text-xs font-semibold text-slate-200 cursor-pointer";
+            
+            if (isFinished) {
+                icon.className = "fa-solid fa-star text-amber-400 mr-2";
+            } else {
+                icon.className = "fa-solid fa-circle-dot text-blue-400 mr-2";
+            }
+        } else {
+            btn.setAttribute('disabled', 'true');
+            btn.className = "w-full flex items-center justify-between p-3 rounded-xl bg-slate-950/50 border border-slate-850 text-slate-600 transition text-left text-xs font-semibold cursor-not-allowed";
+            icon.className = "fa-solid fa-lock mr-2 text-slate-700";
+        }
+    }
+
+    // Mengupdate persentase progress bar global di header dashboard
+    function updateGlobalProgress() {
+        const progressKeys = [
+            '1-mudah', '1-sedang', '1-sulit',
+            '2-mudah', '2-sedang', '2-sulit',
+            '3-mudah', '3-sedang', '3-sulit'
+        ];
+        
+        let completed = 0;
+        progressKeys.forEach(key => {
+            if (appState.game.progress[key] === true) completed++;
+        });
+
+        const percent = Math.round((completed / progressKeys.length) * 100);
+        document.getElementById('global-progress-bar').style.width = `${percent}%`;
+        document.getElementById('global-progress-text').innerText = `${percent}% Selesai`;
+    }
+</script>
+
+<script>
+    // Memilih Isu/Topik Penelitian di Menu Sumatif
+    function selectSumatifTopic(topicName) {
+        playSound('click');
+        appState.sumatif.topik = topicName;
+
+        // Bersihkan style tombol topik lama
+        document.querySelectorAll('.sumatif-topic-btn').forEach(btn => {
+            btn.classList.remove('border-purple-500', 'bg-purple-500/10', 'text-white');
+            btn.classList.add('border-slate-700', 'bg-slate-900', 'text-slate-300');
+        });
+
+        // Set tombol terpilih
+        const selectedBtn = Array.from(document.querySelectorAll('.sumatif-topic-btn')).find(btn => btn.innerText.includes(topicName.substring(0, 15)));
+        if (selectedBtn) {
+            selectedBtn.classList.remove('border-slate-700', 'bg-slate-900', 'text-slate-300');
+            selectedBtn.classList.add('border-purple-500', 'bg-purple-500/10', 'text-white');
+        }
+
+        showToast(`Topik terpilih: "${topicName}"`, "success");
+        updateSumatifState();
+    }
+
+    // Mengambil dan menyimpan nilai-nilai input ke state sumatif
+    function updateSumatifState() {
+        appState.sumatif.metode = document.getElementById('sumatif-select-metode').value;
+        appState.sumatif.alasan = document.getElementById('sumatif-input-alasan').value;
+        appState.sumatif.pertanyaan[0] = document.getElementById('sumatif-q-1').value;
+        appState.sumatif.pertanyaan[1] = document.getElementById('sumatif-q-2').value;
+        appState.sumatif.pertanyaan[2] = document.getElementById('sumatif-q-3').value;
+        appState.sumatif.langkah[0] = document.getElementById('sumatif-step-1').value;
+        appState.sumatif.langkah[1] = document.getElementById('sumatif-step-2').value;
+        appState.sumatif.langkah[2] = document.getElementById('sumatif-step-3').value;
+    }
+
+    function resetSumatifForm() {
+        playSound('click');
+        // Kosongkan form input
+        document.getElementById('sumatif-select-metode').value = "";
+        document.getElementById('sumatif-input-alasan').value = "";
+        document.getElementById('sumatif-q-1').value = "";
+        document.getElementById('sumatif-q-2').value = "";
+        document.getElementById('sumatif-q-3').value = "";
+        document.getElementById('sumatif-step-1').value = "";
+        document.getElementById('sumatif-step-2').value = "";
+        document.getElementById('sumatif-step-3').value = "";
+
+        // Reset topik buttons
+        document.querySelectorAll('.sumatif-topic-btn').forEach(btn => {
+            btn.classList.remove('border-purple-500', 'bg-purple-500/10', 'text-white');
+            btn.classList.add('border-slate-700', 'bg-slate-900', 'text-slate-300');
+        });
+
+        // Reset state
+        appState.sumatif = {
+            topik: '',
+            metode: '',
+            alasan: '',
+            pertanyaan: ['', '', ''],
+            langkah: ['', '', ''],
+            submitted: false
+        };
+
+        document.getElementById('sumatif-card-display').classList.add('hidden');
+        showToast("Form sumatif berhasil dibersihkan!", "info");
+    }
+
+    // Melahirkan Kartu Hasil Karya Sumatif Siswa
+    function generateSumatifCard() {
+        updateSumatifState();
+
+        const s = appState.sumatif;
+        if (!s.topik || !s.metode || !s.alasan || !s.pertanyaan[0] || !s.pertanyaan[1] || !s.pertanyaan[2] || !s.langkah[0] || !s.langkah[1] || !s.langkah[2]) {
+            playSound('wrong');
+            showToast("Harap lengkapi semua isian langkah 1 s.d. 4 pada proyek sumatif sebelum menerbitkannya!", "error");
+            return;
+        }
+
+        playSound('levelup');
+
+        // Isi data ke template kartu keluaran
+        document.getElementById('card-student-name').innerText = appState.student.nama;
+        document.getElementById('card-student-school').innerText = appState.student.sekolah;
+        document.getElementById('card-topic').innerText = s.topik;
+        document.getElementById('card-metode').innerText = s.metode;
+        document.getElementById('card-alasan').innerText = `"${s.alasan}"`;
+        
+        document.getElementById('card-q-1').innerText = s.pertanyaan[0];
+        document.getElementById('card-q-2').innerText = s.pertanyaan[1];
+        document.getElementById('card-q-3').innerText = s.pertanyaan[2];
+
+        document.getElementById('card-step-1').innerText = s.langkah[0];
+        document.getElementById('card-step-2').innerText = s.langkah[1];
+        document.getElementById('card-step-3').innerText = s.langkah[2];
+
+        // Random ID Generator Kartu
+        document.getElementById('card-student-id').innerText = "RST-" + Math.floor(1000 + Math.random() * 9000);
+
+        // Tampilkan Kartu
+        document.getElementById('sumatif-card-display').classList.remove('hidden');
+        showToast("Kartu Rencana Penelitianmu berhasil diterbitkan!", "success");
+
+        // Scroll otomatis ke tampilan kartu
+        document.getElementById('sumatif-card-display').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Fitur Salin Teks ke Clipboard Handal (IFP Friendly)
+    function copyCardContent() {
+        playSound('click');
+        const s = appState.sumatif;
+        
+        const rawText = `
+=== LAPORAN PROYEK METODOLOGI PENELITIAN CILIK ===
+ID LAPORAN : ${document.getElementById('card-student-id').innerText}
+NAMA SISWA : ${appState.student.nama}
+ASAL SEKOLAH: ${appState.student.sekolah}
+TOPIK      : ${s.topik}
+METODE     : ${s.metode}
+ALASAN     : "${s.alasan}"
+
+PERTANYAAN PENGUMPULAN DATA:
+1. ${s.pertanyaan[0]}
+2. ${s.pertanyaan[1]}
+3. ${s.pertanyaan[2]}
+
+LANGKAH PELAKSANAAN:
+- AWAL : ${s.langkah[0]}
+- INTI : ${s.langkah[1]}
+- AKHIR: ${s.langkah[2]}
+==================================================
+        `;
+
+        // Menggunakan textarea temporer agar kompatibel penuh di papan sentuh iframe
+        const dummy = document.createElement("textarea");
+        document.body.appendChild(dummy);
+        dummy.value = rawText;
+        dummy.select();
+        document.execCommand("copy");
+        document.body.removeChild(dummy);
+
+        showToast("Laporan rencana penelitian berhasil disalin ke clipboard! Silakan kirimkan ke Pak Aditia.", "success");
+    }
+</script>
+
+</body>
+</html>
